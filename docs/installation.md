@@ -6,19 +6,17 @@
 - Composer 2.x
 - Node.js 18+ e npm
 - MySQL 8.0+
+- Make (pré-instalado em Linux/macOS; Windows: [Git Bash](https://gitforwindows.org/) ou [WSL](https://learn.microsoft.com/pt-br/windows/wsl/))
 
 ## Passos
 
 ```bash
 git clone https://github.com/EdivanAzevedo/inventory-management.git
-cd inventory-management/src
-
-composer install
-npm install
-cp .env.example .env
+cd inventory-management
+cp src/.env.example src/.env
 ```
 
-Configure as variáveis no `.env`:
+Configure as variáveis no `src/.env`:
 
 ```env
 DB_CONNECTION=mysql
@@ -30,30 +28,35 @@ DB_PASSWORD=sua_senha
 ```
 
 ```bash
-php artisan key:generate
-php artisan migrate --seed
+make setup
 ```
 
-O `--seed` cria as tabelas e popula:
-- **Usuários** de exemplo com roles distintos (veja abaixo)
-- **Produtos** com variações de exemplo
-- **Movimentações** de estoque de exemplo
+O `make setup` executa em sequência: `composer install`, copia `.env` se ausente, gera `APP_KEY`, roda as migrations e instala as dependências do frontend Vue.
 
 ## Ambiente de desenvolvimento
 
 ```bash
-composer run dev
+make dev
 ```
 
-Inicia em paralelo: Laravel `:8000`, Vite `:5173`, queue listener e log tail.
+Inicia em paralelo via `concurrently`:
 
-| Serviço | URL |
-|---|---|
-| Aplicação | http://localhost:8000 |
-| API | http://localhost:8000/api |
-| Vite (assets) | http://localhost:5173 |
+| Processo | URL | Descrição |
+|---|---|---|
+| `server` | `http://localhost:8000` | API Laravel (JSON puro) |
+| `vue` | `http://localhost:5173` | Vue SPA (frontend) |
+| `queue` | — | Worker da fila de jobs |
+| `logs` | — | Log tail colorido (`pail`) |
 
-Acesse http://localhost:8000 — o sistema redireciona automaticamente para `/login`.
+Acesse `http://localhost:5173` para usar o sistema.
+
+## Comandos disponíveis
+
+```bash
+make setup   # instala deps e roda migrations
+make dev     # sobe toda a stack
+make test    # executa a suíte de testes PHPUnit
+```
 
 ## Usuários de exemplo
 
@@ -65,10 +68,10 @@ Criados pelo `UserSeeder` com senha padrão `password`:
 | Operador | `operator@example.com` | `operator` | Entradas, saídas, consultas |
 | Visualizador | `viewer@example.com` | `viewer` | Somente leitura |
 
-> O seeder é idempotente: executar `php artisan db:seed --class=UserSeeder` novamente não duplica os usuários. Altere as senhas antes de qualquer deploy em produção.
+> O seeder é idempotente: executar novamente não duplica os usuários. Altere as senhas antes de qualquer deploy em produção.
 
 ## Rodar apenas o seeder de usuários
 
 ```bash
-php artisan db:seed --class=UserSeeder
+cd src && php artisan db:seed --class=UserSeeder
 ```

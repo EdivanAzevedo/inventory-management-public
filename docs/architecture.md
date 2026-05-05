@@ -99,14 +99,15 @@ MinimumStockChecker::check(variantId, newBalance)
 
 ## Frontend
 
-O backend expõe JSON via Resources (`ProductResource`, `StockMovementResource`, `UserResource`). Controllers retornam `JsonResponse` ou `ResourceCollection`, desacoplados da camada de apresentação.
+O backend expõe JSON via Resources (`ProductResource`, `StockMovementResource`, `UserResource`). Controllers retornam `JsonResponse` ou `ResourceCollection`. Não existe nenhuma view Blade — o Laravel é API pura.
 
-O frontend usa **Alpine.js + Blade** com arquitetura em camadas análoga ao backend:
+A SPA Vue vive em `frontend/`, completamente separada de `src/`. A comunicação ocorre exclusivamente via token Bearer (Sanctum). Em desenvolvimento, o Vite proxy encaminha `/api/*` para `localhost:8000`, eliminando problemas de CORS sem configuração adicional.
 
 | Camada | Localização | Responsabilidade |
 |---|---|---|
-| Auth Infrastructure | `resources/js/auth/` | `token-store.js`, `user-store.js` — adapters de localStorage (SRP) |
-| API Adapters | `resources/js/api/` | Única camada que conhece `fetch` e URLs da API; injeta Bearer token |
-| Components | `resources/js/components/` | Alpine.js — camada de apresentação |
+| API Adapters | `frontend/src/api/` | Único ponto de contato com `fetch`; injeta Bearer token; trata `401` |
+| Stores | `frontend/src/stores/` | Estado global com Pinia (auth, ui/dark-mode) |
+| Components UI | `frontend/src/components/ui/` | Biblioteca de componentes reutilizáveis (Button, Input, Table, Modal…) |
+| Views | `frontend/src/views/` | Páginas — composição de componentes e chamadas de store, sem lógica de negócio |
 
-O `http-client.js` lê o token do `tokenStore` e o injeta em toda requisição. Resposta `401` → limpa storage e redireciona para `/login`. Para migrar para Vue/React, reescreve-se apenas `resources/js/components/`. As camadas `auth/` e `api/` permanecem intactas.
+O `http-client.js` lê o token do `localStorage` e o injeta em toda requisição. Resposta `401` → limpa storage e redireciona para `/login`.

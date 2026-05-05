@@ -1,5 +1,31 @@
 # Changelog
 
+## [2.0.0] - 2026-05-05
+
+### Added
+- SPA Vue 3 em `frontend/` com Vue Router 4, Pinia e Tailwind CSS 3 — completamente desacoplada do backend
+- Biblioteca de componentes reutilizáveis: `AppButton`, `AppInput`, `AppSelect`, `AppCard`, `AppTable`, `AppBadge`, `AppModal`, `AppAlert`, `AppSpinner`
+- Layout com sidebar de navegação discreta, header com toggle de modo escuro e informações do usuário
+- Modo escuro persistido via `localStorage` e classe `dark` no `<html>`
+- Proxy Vite em desenvolvimento: `/api/*` encaminhado para `localhost:8000`, sem necessidade de configuração de CORS
+- `Makefile` na raiz com os alvos `setup`, `dev` e `test` — stack completa com um único comando a partir do diretório raiz
+- `frontend/.env.example` documentando a variável `VITE_API_BASE_URL`
+- Páginas: Dashboard (KPIs + lista recente), Produtos (tabela, busca, criar, desativar), Detalhe do Produto (variações + saldo por variação), Movimentações (entrada/saída/transferência/estorno + histórico), Relatório de Estoque (filtros por período e tipo, KPIs totais, tabela por SKU)
+
+### Removed
+- Frontend Alpine.js + Blade: todos os arquivos em `src/resources/views/`, `src/resources/js/` e `src/resources/css/`
+- `src/vite.config.js`, `src/package.json` e `src/package-lock.json` — o backend não compila mais assets
+- Rotas web Blade em `src/routes/web.php` — substituídas por resposta JSON de identificação da API
+
+### Changed
+- `src/routes/web.php` — rota `/` retorna JSON `{ api, docs }` em vez de redirecionar para view
+- `src/composer.json` script `dev` — remove `npm run dev` (Vite Alpine.js), adiciona `npm --prefix ../frontend run dev` (Vue SPA)
+- `src/composer.json` script `setup` — remove etapas de build de assets do src, adiciona instalação do frontend Vue
+- `docs/architecture.md` — seção Frontend atualizada: Alpine.js/Blade substituído pela arquitetura Vue SPA
+- `docs/installation.md` — setup reescrito com `make setup` / `make dev`; URLs e processos atualizados
+
+---
+
 ## [1.1.0] - 2026-04-23
 
 ### Added
